@@ -561,7 +561,7 @@ def _compute_row_key(value: Any, verbosity_level: int) -> Optional[tuple]:
     if verbosity_level >= 2:
         param_str = ""
         if "[" in head_line:
-            param_str = head_line.split("[", 1)[1].rstrip("]")
+            param_str = head_line.split("[", 1)[1].removesuffix("]")
         return (filesystempath, testfunc, param_str)
     return None
 
