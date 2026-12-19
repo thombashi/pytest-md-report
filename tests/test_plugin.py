@@ -396,6 +396,28 @@ def test_pytest_md_report_mark_cols_verbose2(testdir):
     assert out == expected
 
 
+def test_pytest_md_report_param_ids_ending_in_brackets(testdir):
+    testdir.makepyfile(
+        test_index="""
+        import pytest
+
+        @pytest.mark.parametrize("expr", ["items[0]", "items[0", "[[1]]"])
+        def test_index(expr):
+            assert expr
+        """
+    )
+    result = testdir.runpytest(
+        "--md-report", "--md-report-color", "never", "--md-report-verbose", "2"
+    )
+    result.assert_outcomes(passed=3)
+    params = [
+        line.split("|")[3].strip()
+        for line in result.outlines
+        if line.startswith("| test_index.py ")
+    ]
+    assert params == ["items[0]", "items[0", "[[1]]"]
+
+
 PYFILE_DURATION_TESTS = dedent(
     """\
     import time
